@@ -86,12 +86,16 @@ final class MenuBarController: NSObject {
 
         switch mode {
         case .iconOnly:
+            button.imagePosition = .imageOnly
             button.title = ""
         case .fanRPM:
+            button.imagePosition = .imageLeading
             button.title = fanRPMText.map { " \($0)" } ?? ""
         case .temperature:
+            button.imagePosition = .imageLeading
             button.title = tempText.map { " \($0)" } ?? ""
         case .both:
+            button.imagePosition = .imageLeading
             let parts = [fanRPMText, tempText].compactMap { $0 }
             button.title = parts.isEmpty ? "" : " " + parts.joined(separator: " • ")
         }

@@ -187,9 +187,12 @@ public enum MenuBarDisplayMode: String, Codable, CaseIterable, Sendable {
 }
 
 public struct AppSettings: Codable, Equatable, Sendable {
+    public static let currentSchemaVersion = 2
+
+    public var settingsSchemaVersion: Int = currentSchemaVersion
     public var temperatureUnit: TemperatureUnit = .celsius
     public var pollingIntervalSeconds: Double = 2.0
-    public var menuBarDisplayMode: MenuBarDisplayMode = .both
+    public var menuBarDisplayMode: MenuBarDisplayMode = .iconOnly
     public var menuBarFanIndex: Int = 0
     public var menuBarSensorID: String = "virtual.cpu.peak"
     public var smartAutoBoostEnabled: Bool = true
@@ -203,9 +206,16 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        let savedSchema = try c.decodeIfPresent(Int.self, forKey: .settingsSchemaVersion) ?? 1
+        self.settingsSchemaVersion = Self.currentSchemaVersion
         self.temperatureUnit = try c.decodeIfPresent(TemperatureUnit.self, forKey: .temperatureUnit) ?? .celsius
         self.pollingIntervalSeconds = try c.decodeIfPresent(Double.self, forKey: .pollingIntervalSeconds) ?? 2.0
-        self.menuBarDisplayMode = try c.decodeIfPresent(MenuBarDisplayMode.self, forKey: .menuBarDisplayMode) ?? .both
+        if savedSchema < 2 {
+            // Migrate v1.1.0 users to clean icon-only menu bar
+            self.menuBarDisplayMode = .iconOnly
+        } else {
+            self.menuBarDisplayMode = try c.decodeIfPresent(MenuBarDisplayMode.self, forKey: .menuBarDisplayMode) ?? .iconOnly
+        }
         self.menuBarFanIndex = try c.decodeIfPresent(Int.self, forKey: .menuBarFanIndex) ?? 0
         self.menuBarSensorID = try c.decodeIfPresent(String.self, forKey: .menuBarSensorID) ?? "virtual.cpu.peak"
         self.smartAutoBoostEnabled = try c.decodeIfPresent(Bool.self, forKey: .smartAutoBoostEnabled) ?? true

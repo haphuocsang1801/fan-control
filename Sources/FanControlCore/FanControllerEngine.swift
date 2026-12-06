@@ -65,6 +65,7 @@ public final class FanControllerEngine: ObservableObject {
         }
 
         self.presets = Self.builtInPresets() + loadCustomPresets()
+        saveSettings()
         refreshPrivilegeStatus()
         pollNow()
         restartTimer()
