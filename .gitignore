@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+Package.resolved
+FanControl.app/
+dist/
+*.zip
+.DS_Store
+*.swp
+*~
