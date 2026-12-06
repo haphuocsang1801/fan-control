@@ -48,6 +48,13 @@ final class MenuBarController: NSObject {
             }
             .store(in: &cancellables)
 
+        engine.$activePresetID
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.rebuildMenu()
+            }
+            .store(in: &cancellables)
+
         updater.$status
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -143,6 +150,18 @@ final class MenuBarController: NSObject {
             menu.addItem(item)
         }
 
+        // CPU Curve option right below numbered levels
+        let isCurveActive = engine.activePresetID == "builtin.balanced"
+            || (!engine.fanModes.isEmpty && engine.fanModes.values.allSatisfy {
+                if case .sensorBased = $0 { return true }
+                return false
+            })
+        let curveTitle = "CPU Curve — \(unit.format(55, decimals: 0))–\(unit.format(85, decimals: 0))"
+        let curveItem = NSMenuItem(title: curveTitle, action: #selector(selectCPUCurve), keyEquivalent: "")
+        curveItem.target = self
+        curveItem.state = isCurveActive ? .on : .off
+        menu.addItem(curveItem)
+
         menu.addItem(.separator())
 
         let boostItem = NSMenuItem(
@@ -187,6 +206,12 @@ final class MenuBarController: NSObject {
         guard let id = sender.representedObject as? String,
               let level = engine.speedLevels.first(where: { $0.id == id }) else { return }
         engine.applySpeedLevel(level)
+    }
+
+    @objc private func selectCPUCurve() {
+        if let curvePreset = engine.presets.first(where: { $0.id == "builtin.balanced" }) {
+            engine.applyPreset(curvePreset)
+        }
     }
 
     @objc private func toggleSmartAutoBoost() {
