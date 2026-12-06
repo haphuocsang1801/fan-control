@@ -9,7 +9,7 @@ MACOS_DIR="${CONTENTS}/MacOS"
 RESOURCES_DIR="${CONTENTS}/Resources"
 SOURCE_ICON="${ROOT_DIR}/Assets/AppIcon-1024.png"
 
-APP_VERSION="1.1.2"
+APP_VERSION="1.1.3"
 MAKE_ZIP=false
 
 while [[ $# -gt 0 ]]; do

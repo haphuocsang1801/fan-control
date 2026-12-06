@@ -112,7 +112,7 @@ public final class AppUpdater: NSObject, ObservableObject {
 
     public init(currentVersion: String? = nil) {
         let bundleVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        self.currentVersion = currentVersion ?? bundleVersion ?? "1.1.2"
+        self.currentVersion = currentVersion ?? bundleVersion ?? "1.1.3"
         super.init()
     }
 

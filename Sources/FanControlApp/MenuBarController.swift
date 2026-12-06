@@ -173,6 +173,15 @@ final class MenuBarController: NSObject {
         boostItem.state = engine.settings.smartAutoBoostEnabled ? .on : .off
         menu.addItem(boostItem)
 
+        let dockItem = NSMenuItem(
+            title: "Ẩn icon trên Dock",
+            action: #selector(toggleHideDockIcon),
+            keyEquivalent: ""
+        )
+        dockItem.target = self
+        dockItem.state = engine.settings.hideDockIcon ? .on : .off
+        menu.addItem(dockItem)
+
         menu.addItem(.separator())
 
         let showItem = NSMenuItem(title: "Mở FanControl", action: #selector(showMainWindow), keyEquivalent: "o")
@@ -216,6 +225,10 @@ final class MenuBarController: NSObject {
 
     @objc private func toggleSmartAutoBoost() {
         engine.settings.smartAutoBoostEnabled.toggle()
+    }
+
+    @objc private func toggleHideDockIcon() {
+        engine.settings.hideDockIcon.toggle()
     }
 
     @objc private func showMainWindow() {

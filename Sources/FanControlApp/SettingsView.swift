@@ -25,7 +25,9 @@ struct SettingsView: View {
                 Toggle("Show all raw SMC & IOHID sensors", isOn: $engine.settings.showAllRawSensors)
             }
 
-            Section("Menu Bar Display") {
+            Section("Menu Bar & Dock") {
+                Toggle("Ẩn icon trên Dock (chỉ hiện trên Menu Bar)", isOn: $engine.settings.hideDockIcon)
+
                 Picker("Display Mode", selection: $engine.settings.menuBarDisplayMode) {
                     ForEach(MenuBarDisplayMode.allCases, id: \.self) { mode in
                         Text(mode.rawValue).tag(mode)

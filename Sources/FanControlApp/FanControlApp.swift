@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Combine
 import FanControlCore
 
 @MainActor
@@ -11,14 +12,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var settingsWindow: NSWindow?
     private var sleepObserver: Any?
     private var wakeObserver: Any?
+    private var cancellables: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
+        applyDockVisibility(hideDockIcon: engine.settings.hideDockIcon, keepWindowsVisible: false)
 
         if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: iconURL) {
             NSApp.applicationIconImage = icon
         }
+
+        engine.$settings
+            .map(\.hideDockIcon)
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] hide in
+                self?.applyDockVisibility(hideDockIcon: hide, keepWindowsVisible: true)
+            }
+            .store(in: &cancellables)
 
         menuBarController = MenuBarController(
             engine: engine,
@@ -71,6 +83,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         // Always restore fans to macOS System Automatic on exit for safety
         engine.handleAppTermination()
+    }
+
+    private func applyDockVisibility(hideDockIcon: Bool, keepWindowsVisible: Bool) {
+        let wasMainVisible = mainWindow?.isVisible ?? false
+        let wasSettingsVisible = settingsWindow?.isVisible ?? false
+
+        NSApp.setActivationPolicy(hideDockIcon ? .accessory : .regular)
+
+        if !hideDockIcon,
+           let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = icon
+        }
+
+        if keepWindowsVisible {
+            NSApp.activate(ignoringOtherApps: true)
+            if wasMainVisible { mainWindow?.orderFrontRegardless() }
+            if wasSettingsVisible { settingsWindow?.makeKeyAndOrderFront(nil) }
+        }
     }
 
     func showMainWindow() {

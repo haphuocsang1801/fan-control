@@ -201,6 +201,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var emergencyTempThresholdC: Double = 98.0
     public var showAllRawSensors: Bool = false
     public var autoCheckForUpdates: Bool = true
+    public var hideDockIcon: Bool = true
 
     public init() {}
 
@@ -224,5 +225,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.emergencyTempThresholdC = try c.decodeIfPresent(Double.self, forKey: .emergencyTempThresholdC) ?? 98.0
         self.showAllRawSensors = try c.decodeIfPresent(Bool.self, forKey: .showAllRawSensors) ?? false
         self.autoCheckForUpdates = try c.decodeIfPresent(Bool.self, forKey: .autoCheckForUpdates) ?? true
+        self.hideDockIcon = try c.decodeIfPresent(Bool.self, forKey: .hideDockIcon) ?? true
     }
 }
