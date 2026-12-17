@@ -4,10 +4,38 @@ import FanControlCore
 struct SettingsView: View {
     @ObservedObject var engine: FanControllerEngine
     @ObservedObject var updater: AppUpdater
+    @ObservedObject var launchAtLogin: LaunchAtLoginManager
 
     var body: some View {
         Form {
             Section("General") {
+                Toggle(
+                    "Khởi động cùng máy (Launch at Login)",
+                    isOn: Binding(
+                        get: { launchAtLogin.isEnabled },
+                        set: { launchAtLogin.setEnabled($0) }
+                    )
+                )
+
+                if launchAtLogin.requiresApproval {
+                    HStack {
+                        Text("Cần cấp quyền trong System Settings → General → Login Items.")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        Button("Mở Cài đặt") {
+                            launchAtLogin.openSystemSettings()
+                        }
+                        .controlSize(.small)
+                    }
+                }
+
+                if let error = launchAtLogin.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
                 Picker("Temperature Unit", selection: $engine.settings.temperatureUnit) {
                     ForEach(TemperatureUnit.allCases, id: \.self) { unit in
                         Text(unit.rawValue).tag(unit)

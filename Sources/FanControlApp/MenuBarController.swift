@@ -7,6 +7,7 @@ final class MenuBarController: NSObject {
     private var statusItem: NSStatusItem
     private let engine: FanControllerEngine
     private let updater: AppUpdater
+    private let launchAtLogin: LaunchAtLoginManager
     private var cancellables: Set<AnyCancellable> = []
     private let onShowMainWindow: () -> Void
     private let onOpenSettings: () -> Void
@@ -14,11 +15,13 @@ final class MenuBarController: NSObject {
     init(
         engine: FanControllerEngine,
         updater: AppUpdater,
+        launchAtLogin: LaunchAtLoginManager,
         onShowMainWindow: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
     ) {
         self.engine = engine
         self.updater = updater
+        self.launchAtLogin = launchAtLogin
         self.onShowMainWindow = onShowMainWindow
         self.onOpenSettings = onOpenSettings
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -56,6 +59,13 @@ final class MenuBarController: NSObject {
             .store(in: &cancellables)
 
         updater.$status
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.rebuildMenu()
+            }
+            .store(in: &cancellables)
+
+        launchAtLogin.$isEnabled
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.rebuildMenu()
@@ -182,6 +192,15 @@ final class MenuBarController: NSObject {
         dockItem.state = engine.settings.hideDockIcon ? .on : .off
         menu.addItem(dockItem)
 
+        let launchItem = NSMenuItem(
+            title: "Khởi động cùng máy",
+            action: #selector(toggleLaunchAtLogin),
+            keyEquivalent: ""
+        )
+        launchItem.target = self
+        launchItem.state = launchAtLogin.isEnabled ? .on : .off
+        menu.addItem(launchItem)
+
         menu.addItem(.separator())
 
         let showItem = NSMenuItem(title: "Mở FanControl", action: #selector(showMainWindow), keyEquivalent: "o")
@@ -229,6 +248,10 @@ final class MenuBarController: NSObject {
 
     @objc private func toggleHideDockIcon() {
         engine.settings.hideDockIcon.toggle()
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        launchAtLogin.toggle()
     }
 
     @objc private func showMainWindow() {

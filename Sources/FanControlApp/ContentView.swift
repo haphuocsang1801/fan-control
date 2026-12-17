@@ -4,6 +4,7 @@ import FanControlCore
 struct ContentView: View {
     @ObservedObject var engine: FanControllerEngine
     @ObservedObject var updater: AppUpdater
+    @ObservedObject var launchAtLogin: LaunchAtLoginManager
     @State private var configuringFan: FanSnapshot? = nil
     @State private var showSettingsSheet = false
     @State private var showAllSensors = false
@@ -40,7 +41,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showSettingsSheet) {
             VStack(spacing: 0) {
-                SettingsView(engine: engine, updater: updater)
+                SettingsView(engine: engine, updater: updater, launchAtLogin: launchAtLogin)
                 Divider()
                 HStack {
                     Spacer()

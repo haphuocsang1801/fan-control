@@ -7,6 +7,7 @@ import FanControlCore
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let engine = FanControllerEngine()
     let updater = AppUpdater()
+    let launchAtLogin = LaunchAtLoginManager()
     private var menuBarController: MenuBarController?
     private var mainWindow: NSWindow?
     private var settingsWindow: NSWindow?
@@ -35,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menuBarController = MenuBarController(
             engine: engine,
             updater: updater,
+            launchAtLogin: launchAtLogin,
             onShowMainWindow: { [weak self] in
                 self?.showMainWindow()
             },
@@ -106,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func showMainWindow() {
         if mainWindow == nil {
-            let contentView = ContentView(engine: engine, updater: updater)
+            let contentView = ContentView(engine: engine, updater: updater, launchAtLogin: launchAtLogin)
             let hosting = NSHostingController(rootView: contentView)
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 470, height: 610),
@@ -130,7 +132,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func showSettingsWindow() {
         if settingsWindow == nil {
-            let hosting = NSHostingController(rootView: SettingsView(engine: engine, updater: updater))
+            let hosting = NSHostingController(rootView: SettingsView(engine: engine, updater: updater, launchAtLogin: launchAtLogin))
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 520, height: 580),
                 styleMask: [.titled, .closable],
